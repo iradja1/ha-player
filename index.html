@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <style>
+    body, html { 
+      margin: 0; padding: 0; width: 100%; height: 100%; 
+      overflow: hidden; background: #000; position: relative; 
+    }
+    iframe, #player { width: 100%; height: 100%; border: 0; }
+    .blokkeer-boven {
+      position: absolute; top: 0; left: 0; right: 0; height: 65px; z-index: 10;
+    }
+    .blokkeer-onder {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 60px; z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div class="blokkeer-boven"></div>
+  <div class="blokkeer-onder"></div>
+  <div id="player"></div>
+
+  <script>
+    var ytDomein = "https://www." + "you" + "tube" + ".com";
+    var tag = document.createElement('script');
+    tag.src = ytDomein + "/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    var params = new URLSearchParams(window.location.search);
+    var videoId = params.get("video");
+    var listId = params.get("list") || "PLmkn-aPE85-J6_1qmUiPhzJb8cjyPqIMA";
+
+    var player;
+    function onYouTubeIframeAPIReady() {
+      var config = {
+        height: '100%',
+        width: '100%',
+        host: ytDomein,
+        playerVars: {
+          rel: 0,
+          playsinline: 1,
+          origin: window.location.origin
+        },
+        events: {
+          'onStateChange': onPlayerStateChange
+        }
+      };
+
+      if (videoId) {
+        config.videoId = videoId;
+      } else {
+        config.playerVars.listType = 'playlist';
+        config.playerVars.list = listId;
+        config.playerVars.loop = 1;
+      }
+
+      player = new YT.Player('player', config);
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.ENDED) {
+        if (videoId) {
+          player.seekTo(0);
+          player.pauseVideo();
+        } else {
+          player.playVideoAt(0);
+          setTimeout(function() { player.pauseVideo(); }, 500);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
